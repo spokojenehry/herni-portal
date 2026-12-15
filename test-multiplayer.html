@@ -66,7 +66,9 @@
   };
   let room = null;
   let channel = null;
-  let guest = false;\n  let captchaToken = "";\n  let turnstileWidgetId = null;
+  let guest = false;
+  let captchaToken = "";
+  let turnstileWidgetId = null;
 
   function showError(where, error) {
     const message = error?.message || String(error);
@@ -103,7 +105,9 @@
   $('guestBtn').addEventListener('click', async () => {
     $('guestBtn').disabled = true;
     try {
-      const result = await window.SPOKO.auth.startGuestSession(captchaToken);\n      captchaToken = "";\n      if (turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+      const result = await window.SPOKO.auth.startGuestSession(captchaToken);
+      captchaToken = "";
+      if (turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
       guest = Boolean(result.user?.is_anonymous);
       $('authStatus').textContent = guest ? 'Připojeno jako anonymní host. ID: ' + result.user.id : 'Přihlášeno.';
       $('createBtn').disabled = false;
