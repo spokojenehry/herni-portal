@@ -119,8 +119,13 @@
     }
   });
 
+  function showRoomCode(roomData, statusText) {
+    $('roomStatus').innerHTML = 'Kód místnosti: <span class="code">' + roomData.join_code + '</span><br>ID: ' + roomData.room_id + '<br>Stav: ' + statusText;
+  }
+
   async function connectRoom(roomData) {
     room = roomData;
+    showRoomCode(room, 'místnost vytvořena; připojuji realtime…');
     await window.SPOKO.supabase.realtime.setAuth();
     channel = window.SPOKO.rooms.channel(room.room_id);
     channel
@@ -129,17 +134,20 @@
       .on('presence', {event:'join'}, payload => log('Hráč se připojil', payload))
       .on('presence', {event:'leave'}, payload => log('Hráč odešel', payload));
     await new Promise((resolve,reject) => {
-      channel.subscribe(async status => {
+      channel.subscribe(async (status, err) => {
         if (status === 'SUBSCRIBED') {
           try {
             await channel.track({name:$('displayName').value.trim(),joined_at:new Date().toISOString()});
             $('sendBtn').disabled = false;
-            $('roomStatus').innerHTML = 'Místnost: <span class="code">' + room.join_code + '</span><br>ID: ' + room.room_id + '<br>Stav: připojeno k privátnímu realtime kanálu.';
+            showRoomCode(room, 'připojeno k privátnímu realtime kanálu.');
             log('Realtime kanál připojen', {room:room.room_id});
             resolve();
           } catch (error) { reject(error); }
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-          reject(new Error('Realtime status: ' + status));
+          const detail = err ? {message:err.message, code:err.code, status:err.status, name:err.name} : null;
+          log('Realtime detail', detail);
+          showRoomCode(room, 'místnost existuje, realtime se nepřipojilo (' + status + ').');
+          reject(new Error('Realtime status: ' + status + (err?.message ? ' — ' + err.message : '')));
         }
       });
     });
@@ -149,10 +157,13 @@
     $('createBtn').disabled = true;
     try {
       const created = await window.SPOKO.rooms.create('spolecne-ve-hre', $('displayName').value.trim());
+      room = created;
+      showRoomCode(created, 'místnost vytvořena; připojuji realtime…');
+      log('Místnost vytvořena', {room:created.room_id, join_code:created.join_code});
       await connectRoom(created);
-      log('Místnost vytvořena');
     } catch (error) {
-      $('roomStatus').textContent = showError('vytvoření místnosti', error);
+      if (room?.join_code) showRoomCode(room, 'místnost existuje, ale realtime připojení selhalo.');
+      else $('roomStatus').textContent = showError('vytvoření místnosti', error);
       $('createBtn').disabled = false;
     }
   });
@@ -161,10 +172,13 @@
     $('joinBtn').disabled = true;
     try {
       const joined = await window.SPOKO.rooms.join($('joinCode').value.trim(), $('displayName').value.trim());
+      room = joined;
+      showRoomCode(joined, 'připojení proběhlo; připojuji realtime…');
       await connectRoom(joined);
       log('Do místnosti ses připojil');
     } catch (error) {
-      $('roomStatus').textContent = showError('připojení do místnosti', error);
+      if (room?.join_code) showRoomCode(room, 'jsi v místnosti, ale realtime připojení selhalo.');
+      else $('roomStatus').textContent = showError('připojení do místnosti', error);
       $('joinBtn').disabled = false;
     }
   });
