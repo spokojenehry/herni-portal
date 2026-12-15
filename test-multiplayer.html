@@ -15,7 +15,7 @@
     button{border:0;border-radius:10px;padding:12px 16px;margin:10px 8px 0 0;background:var(--mint);color:#10251f;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#344258;color:white}button:disabled{opacity:.5;cursor:not-allowed}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
     .status{padding:10px 12px;border-radius:10px;background:#111b2b;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.captcha-box{margin:14px 0;min-height:65px}.hint{font-size:13px;color:var(--muted)}
-    #log{height:260px;overflow:auto;background:#0b1220;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}.log-item{display:flex;gap:10px;align-items:flex-start}.log-time{flex:0 0 62px;color:#8291a7;font-size:11px;padding-top:5px;font-variant-numeric:tabular-nums}.log-card{min-width:0;flex:1;background:#172337;border:1px solid #293951;border-radius:10px;padding:9px 12px}.log-title{font-size:12px;color:var(--mint);font-weight:700;margin-bottom:2px}.log-body{font-size:14px;color:#edf3f8;overflow-wrap:anywhere}.log-meta{font-size:11px;color:#8291a7;margin-top:3px}.log-item.message .log-card{background:#203b3a;border-color:#37645a}.log-item.error .log-title{color:#ffaaa5}.log-empty{color:var(--muted);font-size:13px;padding:8px}
+    #log{height:260px;overflow:auto;background:#0b1220;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.log-item{display:flex;gap:9px;align-items:flex-start}.log-time{flex:0 0 58px;color:#8291a7;font-size:11px;padding-top:5px;font-variant-numeric:tabular-nums}.log-technical{min-width:0;flex:1;color:#aab5c5;font-size:12px;line-height:1.45;padding:4px 0;overflow-wrap:anywhere}.log-chat{display:flex;flex-direction:column;max-width:min(82%,560px);padding:9px 12px;border-radius:13px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.log-chat-name{font-size:11px;font-weight:700;margin-bottom:3px;opacity:.85}.log-chat-text{color:#f7fafc;white-space:pre-wrap}.log-chat-time{font-size:10px;text-align:right;margin-top:5px;opacity:.65}.log-item.own{justify-content:flex-end}.log-item.own .log-time{order:2;text-align:right}.log-item.own .log-chat{order:1;background:#1f594a;border:1px solid #367e68;border-bottom-right-radius:4px}.log-item.other .log-chat{background:#26364e;border:1px solid #3b506e;border-bottom-left-radius:4px}.log-empty{color:var(--muted);font-size:13px;padding:8px}
     .small{font-size:13px}.code{font-weight:800;letter-spacing:.1em;color:var(--mint);font-size:22px}
   </style>
 </head>
@@ -63,66 +63,67 @@
     const root = $('log');
     root.querySelector('.log-empty')?.remove();
     const item = document.createElement('div');
-    const isError = message.startsWith('CHYBA') || message.includes('selhalo');
-    const isMessage = message === 'ZPRÁVA OD HRÁČE';
-    item.className = 'log-item' + (isError ? ' error' : '') + (isMessage ? ' message' : '');
+    const timeText = new Date().toLocaleTimeString('cs-CZ', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
-    const time = document.createElement('div');
-    time.className = 'log-time';
-    time.textContent = new Date().toLocaleTimeString('cs-CZ', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    if (message === 'ZPRÁVA OD HRÁČE') {
+      const envelope = data?.payload || data || {};
+      const sender = envelope.from || 'Hráč';
+      const own = sender.trim().toLocaleLowerCase('cs-CZ') === $('displayName').value.trim().toLocaleLowerCase('cs-CZ');
+      item.className = 'log-item ' + (own ? 'own' : 'other');
 
-    const card = document.createElement('div');
-    card.className = 'log-card';
-    const title = document.createElement('div');
-    title.className = 'log-title';
-    const body = document.createElement('div');
-    body.className = 'log-body';
-    const meta = document.createElement('div');
-    meta.className = 'log-meta';
+      const time = document.createElement('div');
+      time.className = 'log-time';
+      time.textContent = timeText;
 
-    let heading = message;
-    let text = '';
-    let detail = '';
+      const bubble = document.createElement('div');
+      bubble.className = 'log-chat';
+      const name = document.createElement('div');
+      name.className = 'log-chat-name';
+      name.textContent = own ? 'Já' : sender;
+      const body = document.createElement('div');
+      body.className = 'log-chat-text';
+      body.textContent = envelope.message || 'Přišla prázdná zpráva.';
+      const stamp = document.createElement('div');
+      stamp.className = 'log-chat-time';
+      stamp.textContent = timeText;
+      bubble.append(name, body, stamp);
+      item.append(bubble, time);
+    } else {
+      // Technické a systémové události zůstávají nenápadným prostým textem.
+      item.className = 'log-item';
+      const time = document.createElement('div');
+      time.className = 'log-time';
+      time.textContent = timeText;
+      const text = document.createElement('div');
+      text.className = 'log-technical';
 
-    if (isMessage) {
-      const p = data?.payload || data || {};
-      heading = 'Zpráva od ' + (p.from || 'hráče');
-      text = p.message || 'Přišla zpráva bez textu.';
-    } else if (message === 'Přítomní hráči') {
-      const names = Object.values(data || {}).flat().map(x => x.name).filter(Boolean);
-      heading = 'Hráči v místnosti (' + names.length + ')';
-      text = names.length ? names.join(' · ') : 'Zatím nikdo další.';
-    } else if (message === 'Hráč se připojil') {
-      const names = (data?.newPresences || []).map(x => x.name).filter(Boolean);
-      heading = names.length ? names.join(', ') + ' se připojil(a)' : 'Do místnosti se připojil hráč';
-    } else if (message === 'Hráč odešel') {
-      const names = (data?.leftPresences || []).map(x => x.name).filter(Boolean);
-      heading = names.length ? names.join(', ') + ' odešel/odešla' : 'Hráč opustil místnost';
-    } else if (message === 'Zpráva odeslána') {
-      heading = 'Zpráva odeslána';
-      text = 'Zpráva byla předána realtime službě.';
-    } else if (message === 'Realtime kanál připojen') {
-      heading = 'Spojení navázáno';
-      text = 'Privátní kanál místnosti je aktivní.';
-    } else if (message === 'Místnost vytvořena') {
-      heading = 'Místnost vytvořena';
-      text = 'Místnost čeká na další hráče.';
-    } else if (message.startsWith('CHYBA') || message.includes('Realtime detail')) {
-      text = data?.message || data?.details || '';
-      detail = data?.code || data?.hint || '';
-    } else if (data && typeof data === 'object') {
-      text = data.message || data.status || data.name || '';
-    } else if (typeof data === 'string') {
-      text = data;
+      let line = message;
+      if (message === 'Přítomní hráči') {
+        const names = Object.values(data || {}).flat().map(x => x.name).filter(Boolean);
+        line = 'V místnosti: ' + (names.length ? names.join(', ') : 'zatím nikdo další');
+      } else if (message === 'Hráč se připojil') {
+        const names = (data?.newPresences || []).map(x => x.name).filter(Boolean);
+        line = names.length ? names.join(', ') + ' se připojil(a)' : 'Do místnosti se připojil hráč';
+      } else if (message === 'Hráč odešel') {
+        const names = (data?.leftPresences || []).map(x => x.name).filter(Boolean);
+        line = names.length ? names.join(', ') + ' odešel/odešla' : 'Hráč opustil místnost';
+      } else if (message === 'Zpráva odeslána') {
+        line = 'Zpráva odeslána';
+      } else if (message === 'Realtime kanál připojen') {
+        line = 'Připojeno k místnosti';
+      } else if (message === 'Místnost vytvořena') {
+        line = 'Místnost vytvořena';
+      } else if (message.startsWith('CHYBA') || message.includes('Realtime detail')) {
+        line = message + (data?.message ? ': ' + data.message : '');
+      } else if (data && typeof data === 'object') {
+        line += data.message ? ': ' + data.message : data.status ? ': ' + data.status : '';
+      } else if (typeof data === 'string') {
+        line += ': ' + data;
+      }
+      text.textContent = line;
+      item.append(time, text);
     }
 
-    title.textContent = heading;
-    body.textContent = text;
-    if (detail) meta.textContent = detail;
-    card.append(title);
-    if (text) card.append(body);
-    if (detail) card.append(meta);
-    item.append(time, card);
     root.append(item);
     root.scrollTop = root.scrollHeight;
   };
