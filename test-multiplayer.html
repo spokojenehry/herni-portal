@@ -9,11 +9,11 @@
   <style>
     :root{color-scheme:dark;--bg:#111827;--panel:#1b2638;--mint:#9ef0ce;--muted:#aab5c5;--line:#344258}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#24334b 0,transparent 36%),var(--bg);color:#f7fafc;font:16px/1.5 system-ui,sans-serif}
-    main{max-width:820px;margin:0 auto;padding:32px 20px 70px}.back{color:var(--mint);text-decoration:none}.eyebrow{color:var(--mint);font-size:12px;letter-spacing:.15em;font-weight:700;margin-top:34px}
+    main{max-width:1240px;margin:0 auto;padding:32px 24px 70px}.back{color:var(--mint);text-decoration:none}.eyebrow{color:var(--mint);font-size:12px;letter-spacing:.15em;font-weight:700;margin-top:34px}
     h1{font-size:clamp(34px,7vw,54px);line-height:1.05;margin:10px 0 12px}p{color:var(--muted)}.panel{background:#1b2638dd;border:1px solid var(--line);border-radius:18px;padding:20px;margin:20px 0}
     label{display:block;color:#dce5ef;font-size:13px;margin:12px 0 6px}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#111b2b;color:white;font:inherit}
     button{border:0;border-radius:10px;padding:12px 16px;margin:10px 8px 0 0;background:var(--mint);color:#10251f;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#344258;color:white}button:disabled{opacity:.5;cursor:not-allowed}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workspace{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}.workspace>.panel{margin:0;min-width:0}.workspace #log{height:320px}@media(max-width:760px){main{padding:24px 16px 48px}.workspace{grid-template-columns:1fr}.workspace>.panel{margin:0}.workspace #log{height:260px}}@media(max-width:520px){.row{grid-template-columns:1fr}}
     .status{padding:10px 12px;border-radius:10px;background:#111b2b;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.captcha-box{margin:14px 0;min-height:65px}.hint{font-size:13px;color:var(--muted)}
     #log{height:260px;overflow:auto;background:#0b1220;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.log-item{display:flex;gap:9px;align-items:flex-start}.log-time{flex:0 0 58px;color:#8291a7;font-size:11px;padding-top:5px;font-variant-numeric:tabular-nums}.log-technical{min-width:0;flex:1;color:#aab5c5;font-size:12px;line-height:1.45;padding:4px 0;overflow-wrap:anywhere}.log-chat{display:flex;flex-direction:column;max-width:min(82%,560px);padding:9px 12px;border-radius:13px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.log-chat-name{font-size:11px;font-weight:700;margin-bottom:3px;opacity:.85}.log-chat-text{color:#f7fafc;white-space:pre-wrap}.log-chat-time{font-size:10px;text-align:right;margin-top:5px;opacity:.65}.log-item.own{justify-content:flex-end}.log-item.own .log-time{order:2;text-align:right}.log-item.own .log-chat{order:1;background:#1f594a;border:1px solid #367e68;border-bottom-right-radius:4px}.log-item.other .log-chat{background:#26364e;border:1px solid #3b506e;border-bottom-left-radius:4px}.log-empty{color:var(--muted);font-size:13px;padding:8px}
     .small{font-size:13px}.code{font-weight:800;letter-spacing:.1em;color:var(--mint);font-size:22px}
@@ -35,6 +35,7 @@
     <div id="authStatus" class="status" style="margin-top:12px">Nepřipojeno.</div>
   </section>
 
+  <div class="workspace">
   <section class="panel">
     <h2>2. Herní místnost</h2>
     <div class="row">
@@ -52,6 +53,7 @@
     <button id="sendBtn" disabled>Odeslat zprávu</button>
     <div id="log" aria-live="polite"><div class="log-empty">Zatím tu nic není. Čekám na připojení…</div></div>
   </section>
+  </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="supabase-config.js"></script>
@@ -234,7 +236,9 @@
   $('joinBtn').addEventListener('click', async () => {
     $('joinBtn').disabled = true;
     try {
-      const joined = await window.SPOKO.rooms.join($('joinCode').value.trim(), $('displayName').value.trim());
+      const enteredCode = $('joinCode').value.trim();
+      const joined = await window.SPOKO.rooms.join(enteredCode, $('displayName').value.trim());
+      joined.join_code = enteredCode;
       room = joined;
       showRoomCode(joined, 'připojení proběhlo; připojuji realtime…');
       await connectRoom(joined);
@@ -243,6 +247,13 @@
       if (room?.join_code) showRoomCode(room, 'jsi v místnosti, ale realtime připojení selhalo.');
       else $('roomStatus').textContent = showError('připojení do místnosti', error);
       $('joinBtn').disabled = false;
+    }
+  });
+
+  $('message').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (!$('sendBtn').disabled) $('sendBtn').click();
     }
   });
 
