@@ -23,7 +23,7 @@
     return data.session;
   }
 
-  async function startGuestSession() {
+  async function startGuestSession(captchaToken) {
     const session = await requireSession();
     if (session) {
       const { data, error } = await client.auth.getUser();
@@ -32,7 +32,8 @@
       throw new Error("V prohlížeči už je přihlášený registrovaný účet. Nejprve se odhlas.");
     }
 
-    const { data, error } = await client.auth.signInAnonymously();
+    if (!captchaToken) throw new Error("Nejdřív dokonči bezpečnostní ověření CAPTCHA.");
+    const { data, error } = await client.auth.signInAnonymously({ options: { captchaToken } });
     if (error) throw error;
     return data;
   }
