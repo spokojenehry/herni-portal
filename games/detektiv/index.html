@@ -18,7 +18,7 @@
 (()=>{const $=id=>document.getElementById(id);let captcha=null,roomId=null,player='Detektiv',channel=null;
 captcha=window.__spokoCaptcha||null;
 const say=(s,bad=false)=>{ $('status').textContent=s;$('status').style.color=bad?'#ff9e9e':'#ffd58b';};
-async function session(){const {data,error}=await SPOKO.supabase.auth.getSession();if(error)throw error;if(!data.session){if(!captcha)throw Error('Nejdřív dokonči CAPTCHA.');await SPOKO.auth.startGuestSession(captcha);}}
+async function session(){const {data,error}=await SPOKO.supabase.auth.getSession();if(error)throw error;if(!data.session){const token=captcha||window.__spokoCaptcha;if(!token)throw Error('Nejdřív dokonči CAPTCHA.');await SPOKO.auth.startGuestSession(token);}}
 async function api(action,extra={}){const {data,error}=await SPOKO.supabase.functions.invoke('spoko-detective',{body:{action,roomId,...extra}});if(error)throw error;if(data?.error)throw Error(data.error);return data;}
 async function enter(room,host){roomId=room.room_id;if(host)await api('create');$('roomcode').textContent=room.join_code||$('code').value.toUpperCase();$('lobby').classList.add('hidden');$('play').classList.remove('hidden');await refresh();chat();}
 async function create(){try{player=$('name').value.trim()||'Detektiv';await session();const r=await SPOKO.rooms.create('spoko-detektiv',player,{maxPlayers:6,ttlMinutes:180});if(!r?.room_id)throw Error('Místnost se nepodařilo založit.');await enter(r,true);}catch(e){say(e.message,true);}}
