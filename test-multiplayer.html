@@ -59,8 +59,8 @@
 (function(){
   const $ = id => document.getElementById(id);
   const log = (message, data) => {
-    const line = new Date().toLocaleTimeString('cs-CZ') + '  ' + message + (data ? '\\n' + JSON.stringify(data) : '');
-    $('log').textContent += '\\n' + line;
+    const line = new Date().toLocaleTimeString('cs-CZ') + '  ' + message + (data ? '\n' + JSON.stringify(data) : '');
+    $('log').textContent += '\n' + line;
     $('log').scrollTop = $('log').scrollHeight;
   };
   let room = null;
