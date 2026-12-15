@@ -14,7 +14,7 @@
     label{display:block;color:#dce5ef;font-size:13px;margin:12px 0 6px}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#111b2b;color:white;font:inherit}
     button{border:0;border-radius:10px;padding:12px 16px;margin:10px 8px 0 0;background:var(--mint);color:#10251f;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#344258;color:white}button:disabled{opacity:.5;cursor:not-allowed}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
-    .status{padding:10px 12px;border-radius:10px;background:#111b2b;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+    .status{padding:10px 12px;border-radius:10px;background:#111b2b;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.captcha-box{margin:14px 0;min-height:65px}.hint{font-size:13px;color:var(--muted)}
     #log{height:240px;overflow:auto;background:#0b1220;border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}
     .small{font-size:13px}.code{font-weight:800;letter-spacing:.1em;color:var(--mint);font-size:22px}
   </style>
@@ -30,7 +30,8 @@
     <h2>1. Připojení jako host</h2>
     <label for="displayName">Jméno hráče</label>
     <input id="displayName" maxlength="32" value="Hráč SPOKO" autocomplete="nickname">
-    <button id="guestBtn">Připojit jako host</button>
+    <div id="turnstileWidget" class="captcha-box"></div><p class="hint">Nejdřív potvrď bezpečnostní ověření, potom se můžeš připojit.</p>
+    <button id="guestBtn" disabled>Připojit jako host</button>
     <div id="authStatus" class="status" style="margin-top:12px">Nepřipojeno.</div>
   </section>
 
@@ -65,7 +66,7 @@
   };
   let room = null;
   let channel = null;
-  let guest = false;
+  let guest = false;\n  let captchaToken = "";\n  let turnstileWidgetId = null;
 
   function showError(where, error) {
     const message = error?.message || String(error);
@@ -73,10 +74,36 @@
     return message;
   }
 
+  function loadTurnstile() {
+    return new Promise((resolve, reject) => {
+      if (window.turnstile) return resolve();
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true; script.defer = true;
+      script.onload = () => window.turnstile ? resolve() : reject(new Error('Turnstile se nenačetl.'));
+      script.onerror = () => reject(new Error('Nepodařilo se načíst Cloudflare Turnstile.'));
+      document.head.appendChild(script);
+    });
+  }
+
+  loadTurnstile().then(() => {
+    const siteKey = window.SPOKO_SUPABASE_CONFIG?.turnstileSiteKey;
+    if (!siteKey) throw new Error('Chybí Turnstile sitekey v konfiguraci.');
+    turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
+      sitekey: siteKey,
+      callback: token => { captchaToken = token; $('guestBtn').disabled = false; log('CAPTCHA ověřena.'); },
+      'expired-callback': () => { captchaToken = ''; $('guestBtn').disabled = true; log('CAPTCHA vypršela, potvrď ji znovu.'); },
+      'error-callback': () => { captchaToken = ''; $('guestBtn').disabled = true; log('CAPTCHA ověření selhalo.'); }
+    });
+  }).catch(error => {
+    $('authStatus').textContent = error.message;
+    log('CAPTCHA: ' + error.message);
+  });
+
   $('guestBtn').addEventListener('click', async () => {
     $('guestBtn').disabled = true;
     try {
-      const result = await window.SPOKO.auth.startGuestSession();
+      const result = await window.SPOKO.auth.startGuestSession(captchaToken);\n      captchaToken = "";\n      if (turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
       guest = Boolean(result.user?.is_anonymous);
       $('authStatus').textContent = guest ? 'Připojeno jako anonymní host. ID: ' + result.user.id : 'Přihlášeno.';
       $('createBtn').disabled = false;
