@@ -63,3 +63,14 @@ Doporučené hodnoty `kind`:
 5. Ověřte přístup přes Edge Function ve dvou místnostech: vlastník soukromé indicie obrázek vidí, ostatní jej před zveřejněním nedostanou; po zveřejnění jej vidí všichni členové místnosti.
 
 Nahrávání zatím probíhá správcovským postupem přes Supabase Studio. Veřejný upload formulář pro hráče není součástí systému a není potřeba pro běžné hraní.
+
+
+## Aktuální ilustrace případu Blackwood 1924
+
+Do případu byly přidány čtyři veřejné rekonstrukční ilustrace:
+- D02 – poškozený dort;
+- D04 – servírovací vozík v zimní zahradě;
+- D05 – přehled forenzních stop;
+- D07 – ukrytý dort.
+
+Jsou hostované jako SVG v repozitáři portálu. Jde o atmosférické ilustrace, nikoliv o důkazní fotografie. Neobsahují text řešení ani další skryté informace.
