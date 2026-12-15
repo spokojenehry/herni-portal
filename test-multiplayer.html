@@ -15,7 +15,7 @@
     button{border:0;border-radius:10px;padding:12px 16px;margin:10px 8px 0 0;background:var(--mint);color:#10251f;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#344258;color:white}button:disabled{opacity:.5;cursor:not-allowed}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
     .status{padding:10px 12px;border-radius:10px;background:#111b2b;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.captcha-box{margin:14px 0;min-height:65px}.hint{font-size:13px;color:var(--muted)}
-    #log{height:240px;overflow:auto;background:#0b1220;border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+    #log{height:260px;overflow:auto;background:#0b1220;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}.log-item{display:flex;gap:10px;align-items:flex-start}.log-time{flex:0 0 62px;color:#8291a7;font-size:11px;padding-top:5px;font-variant-numeric:tabular-nums}.log-card{min-width:0;flex:1;background:#172337;border:1px solid #293951;border-radius:10px;padding:9px 12px}.log-title{font-size:12px;color:var(--mint);font-weight:700;margin-bottom:2px}.log-body{font-size:14px;color:#edf3f8;overflow-wrap:anywhere}.log-meta{font-size:11px;color:#8291a7;margin-top:3px}.log-item.message .log-card{background:#203b3a;border-color:#37645a}.log-item.error .log-title{color:#ffaaa5}.log-empty{color:var(--muted);font-size:13px;padding:8px}
     .small{font-size:13px}.code{font-weight:800;letter-spacing:.1em;color:var(--mint);font-size:22px}
   </style>
 </head>
@@ -50,7 +50,7 @@
     <label for="message">Zpráva do místnosti</label>
     <input id="message" maxlength="300" placeholder="Ahoj, jsem tady!">
     <button id="sendBtn" disabled>Odeslat zprávu</button>
-    <div id="log" aria-live="polite">Čekám na připojení…</div>
+    <div id="log" aria-live="polite"><div class="log-empty">Zatím tu nic není. Čekám na připojení…</div></div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -60,9 +60,71 @@
 (function(){
   const $ = id => document.getElementById(id);
   const log = (message, data) => {
-    const line = new Date().toLocaleTimeString('cs-CZ') + '  ' + message + (data ? '\n' + JSON.stringify(data) : '');
-    $('log').textContent += '\n' + line;
-    $('log').scrollTop = $('log').scrollHeight;
+    const root = $('log');
+    root.querySelector('.log-empty')?.remove();
+    const item = document.createElement('div');
+    const isError = message.startsWith('CHYBA') || message.includes('selhalo');
+    const isMessage = message === 'ZPRÁVA OD HRÁČE';
+    item.className = 'log-item' + (isError ? ' error' : '') + (isMessage ? ' message' : '');
+
+    const time = document.createElement('div');
+    time.className = 'log-time';
+    time.textContent = new Date().toLocaleTimeString('cs-CZ', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+    const card = document.createElement('div');
+    card.className = 'log-card';
+    const title = document.createElement('div');
+    title.className = 'log-title';
+    const body = document.createElement('div');
+    body.className = 'log-body';
+    const meta = document.createElement('div');
+    meta.className = 'log-meta';
+
+    let heading = message;
+    let text = '';
+    let detail = '';
+
+    if (isMessage) {
+      const p = data?.payload || data || {};
+      heading = 'Zpráva od ' + (p.from || 'hráče');
+      text = p.message || 'Přišla zpráva bez textu.';
+    } else if (message === 'Přítomní hráči') {
+      const names = Object.values(data || {}).flat().map(x => x.name).filter(Boolean);
+      heading = 'Hráči v místnosti (' + names.length + ')';
+      text = names.length ? names.join(' · ') : 'Zatím nikdo další.';
+    } else if (message === 'Hráč se připojil') {
+      const names = (data?.newPresences || []).map(x => x.name).filter(Boolean);
+      heading = names.length ? names.join(', ') + ' se připojil(a)' : 'Do místnosti se připojil hráč';
+    } else if (message === 'Hráč odešel') {
+      const names = (data?.leftPresences || []).map(x => x.name).filter(Boolean);
+      heading = names.length ? names.join(', ') + ' odešel/odešla' : 'Hráč opustil místnost';
+    } else if (message === 'Zpráva odeslána') {
+      heading = 'Zpráva odeslána';
+      text = 'Zpráva byla předána realtime službě.';
+    } else if (message === 'Realtime kanál připojen') {
+      heading = 'Spojení navázáno';
+      text = 'Privátní kanál místnosti je aktivní.';
+    } else if (message === 'Místnost vytvořena') {
+      heading = 'Místnost vytvořena';
+      text = 'Místnost čeká na další hráče.';
+    } else if (message.startsWith('CHYBA') || message.includes('Realtime detail')) {
+      text = data?.message || data?.details || '';
+      detail = data?.code || data?.hint || '';
+    } else if (data && typeof data === 'object') {
+      text = data.message || data.status || data.name || '';
+    } else if (typeof data === 'string') {
+      text = data;
+    }
+
+    title.textContent = heading;
+    body.textContent = text;
+    if (detail) meta.textContent = detail;
+    card.append(title);
+    if (text) card.append(body);
+    if (detail) card.append(meta);
+    item.append(time, card);
+    root.append(item);
+    root.scrollTop = root.scrollHeight;
   };
   let room = null;
   let channel = null;
