@@ -3,6 +3,7 @@
   const games = Array.isArray(window.SPOKO_GAMES) ? window.SPOKO_GAMES : [];
 
   const visuals = {
+    crossword: '<div class="crossword-art" aria-hidden="true"><span>K</span><span>Ř</span><span>Í</span><span>Ž</span><span>O</span><span>V</span><span>K</span><span>Y</span><span>Č</span><span>E</span><span>S</span><span>K</span><span>É</span><span>H</span><span>R</span><span>A</span><span>J</span><span>!</span><span> </span><span> </span></div>',
     wordsearch: '<div class="letter-board" aria-hidden="true"><span>P</span><span>O</span><span>L</span><span>E</span><span>S</span><span>R</span><span>H</span><span>R</span><span>A</span><span>Y</span><span>K</span><span>A</span><span>M</span><span>A</span><span>R</span><span>Á</span><span>D</span><span>I</span><span>T</span><span>E</span></div>',
     coop: '<div class="coop-icons" aria-hidden="true"><div class="coop-avatar one">✦</div><div class="coop-link">↔</div><div class="coop-avatar two">★</div></div>',
     placeholder: '<div class="coop-icons" aria-hidden="true"><div class="coop-avatar one">✧</div><div class="coop-avatar two">?</div></div>'
