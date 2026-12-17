@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827">
+<title>Piškvorky — Spokojené hry</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--line:#ffffff20;--mint:#9ef0ce;--muted:#aab5c5;--pink:#ff9fc1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#24334b 0,transparent 36%),var(--bg);color:#f7fafc;font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:24px 20px 70px}.back{color:var(--mint);text-decoration:none}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:.16em;font-weight:800;margin-top:35px}
+h1{font-size:clamp(38px,8vw,64px);line-height:1.02;letter-spacing:-2px;margin:10px 0}h2{font-size:21px;margin:0 0 12px}.muted{color:var(--muted)}.panel{background:#1b2638dd;border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+label{display:block;color:#dce5ef;font-size:13px;margin:12px 0 6px}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#111b2b;color:white;font:inherit}
+button{border:0;border-radius:10px;padding:12px 16px;background:var(--mint);color:#10251f;font-weight:800;font:inherit;cursor:pointer}button.secondary{background:#344258;color:white}button:disabled{opacity:.42;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:190px}.captcha{margin:12px 0;min-height:65px}.status{padding:10px 12px;border-radius:10px;background:#111b2b;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.hidden{display:none!important}.code{font-size:clamp(23px,6vw,34px);font-weight:900;letter-spacing:.13em;color:var(--mint);overflow-wrap:anywhere}.code-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.players{display:flex;gap:10px;flex-wrap:wrap}.player{background:#111b2b;border:1px solid var(--line);padding:10px 13px;border-radius:10px;flex:1;min-width:130px}.player strong{display:block}.player small{color:var(--muted)}.player.x strong{color:var(--mint)}.player.o strong{color:var(--pink)}
+.game-wrap{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:24px;align-items:center}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;aspect-ratio:1;width:100%;max-width:440px;margin:auto}.cell{display:grid;place-items:center;aspect-ratio:1;background:#111b2b;border:1px solid #ffffff20;border-radius:14px;font-size:clamp(48px,12vw,92px);font-weight:800;line-height:1;color:#9ef0ce;padding:0}.cell.o{color:var(--pink)}.cell:disabled{cursor:default;opacity:1}.cell:not(:disabled):hover{background:#26364b;border-color:#9ef0ce88}.turn{font-size:20px;font-weight:800;margin:0 0 8px}.turn.x{color:var(--mint)}.turn.o{color:var(--pink)}.rules{font-size:13px;color:var(--muted);line-height:1.7}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:700px){main{padding:20px 14px 50px}.game-wrap{grid-template-columns:1fr}.game-wrap>.panel{margin:0}.panel{padding:16px}.board{max-width:380px}}
+</style>
+</head>
+<body><main>
+<a class="back" href="../../index.html">← Zpět na Spokojené hry</a>
+<div class="eyebrow">SPOKO / HRA PRO DVA</div><h1>Piškvorky<span style="color:var(--mint)">.</span></h1>
+<p class="muted">Klasika, která umí zničit přátelství rychleji než Člověče, nezlob se. Vyzvi kamaráda přes internet.</p>
+
+<section id="entry" class="panel">
+<h2>Nejdřív se připoj jako host</h2><p class="muted">Bez registrace, e-mailu a hesla. Stačí přezdívka a bezpečnostní ověření.</p>
+<label for="nickname">Tvoje přezdívka</label><input id="nickname" maxlength="32" autocomplete="nickname" placeholder="Např. KřížekMistr">
+<div id="captcha" class="captcha"></div><button id="guest" disabled>Připojit jako host</button><div id="authStatus" class="status">Zatím nejsi připojený.</div>
+</section>
+
+<section id="roomSetup" class="panel hidden">
+<h2>Vytvoř místnost, nebo se připoj</h2><div class="row"><button id="create">Vytvořit novou místnost</button><div><label for="joinCode">Kód od kamaráda</label><input id="joinCode" maxlength="32" placeholder="Vlož 32znakový kód" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="join" class="secondary" style="margin-top:8px">Připojit se</button></div></div><div id="roomStatus" class="status">Zatím nejsi v místnosti.</div>
+</section>
+
+<section id="waiting" class="panel hidden">
+<h2>Čekáme na soupeře…</h2><p class="muted">Pošli kamarádovi kód místnosti. Jakmile se připojí, hra začne.</p><div class="code-actions"><div><small class="muted">KÓD MÍSTNOSTI</small><div id="roomCode" class="code"></div></div><button id="copyCode" class="secondary">Kopírovat kód</button></div><div id="waitingPlayers" class="players" style="margin-top:18px"></div><p id="waitingStatus" class="status" role="status" aria-live="polite">Čekám na druhého hráče.</p>
+</section>
+
+<section id="playing" class="panel hidden">
+<div class="row" style="align-items:center"><div><small class="muted">MÍSTNOST</small><div id="playingCode" class="code" style="font-size:22px"></div></div><button id="copyCode2" class="secondary">Kopírovat kód</button></div>
+<div class="players" id="players" style="margin:18px 0"></div>
+<div class="game-wrap"><div class="board" id="board" aria-label="Hrací plocha piškvorek"></div><div><p id="turn" class="turn">Načítám hru…</p><p id="gameMessage" class="rules">Hráči se střídají. Vyhrává první, kdo spojí tři symboly v řadě.</p><div class="actions"><button id="restart" class="hidden">Hrát znovu</button><button id="back" class="secondary">Opustit hru</button></div></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../../supabase-config.js"></script><script src="../../supabase-client.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+let captchaToken="",widgetId=null,room=null,channel=null,user=null,playerName="",latest=null;
+const show=(id)=>$(id).classList.remove("hidden"),hide=(id)=>$(id).classList.add("hidden");
+function status(id,message,bad=false){$(id).textContent=message;$(id).style.color=bad?"#ff9e9e":"#aab5c5";}
+function errorText(e){return e?.message||String(e);}
+async function loadTurnstile(){
+ if(window.turnstile)return;
+ await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.defer=true;s.onload=resolve;s.onerror=()=>reject(new Error("Nepodařilo se načíst bezpečnostní ověření."));document.head.append(s);});
+}
+loadTurnstile().then(()=>{
+ const key=window.SPOKO_SUPABASE_CONFIG?.turnstileSiteKey;if(!key)throw Error("Chybí CAPTCHA konfigurace.");
+ widgetId=window.turnstile.render("#captcha",{sitekey:key,callback:t=>{captchaToken=t;$("guest").disabled=false;},"expired-callback":()=>{captchaToken="";$("guest").disabled=true;},"error-callback":()=>{captchaToken="";$("guest").disabled=true;}});
+}).catch(e=>status("authStatus",errorText(e),true));
+
+async function ensureGuest(){
+ const result=await SPOKO.auth.startGuestSession(captchaToken);
+ user=result.user;captchaToken="";if(widgetId!==null)window.turnstile.reset(widgetId);
+ playerName=$("nickname").value.trim()||"Hráč";
+}
+async function api(action,extra={}){
+ const {data,error}=await SPOKO.supabase.functions.invoke("spoko-piskvorky",{body:{action,roomId:room.room_id,...extra}});
+ if(error){let message=error.message||"Server odmítl požadavek.";try{const d=await error.context?.clone?.().json();if(d?.error)message=d.error;}catch{}throw Error(message);}
+ if(data?.error)throw Error(data.error);return data;
+}
+function code(){return room?.join_code||$("joinCode").value.trim().toUpperCase();}
+async function enterRoom(data,joinCode){
+ room=data;room.join_code=joinCode||data.join_code;
+ $("roomCode").textContent=room.join_code;$("playingCode").textContent=room.join_code;
+ hide("entry");hide("roomSetup");show("waiting");
+ await SPOKO.supabase.realtime.setAuth();
+ channel=SPOKO.rooms.channel(room.room_id);
+ channel.on("broadcast",{event:"game-updated"},()=>refresh());
+ channel.on("presence",{event:"sync"},()=>refresh());
+ channel.on("presence",{event:"join"},()=>refresh());
+ channel.subscribe(async state=>{
+  if(state==="SUBSCRIBED"){await channel.track({name:playerName,userId:user.id});await refresh();await channel.send({type:"broadcast",event:"game-updated",payload:{}});}
+ });
+}
+async function refresh(){
+ if(!room)return;
+ try{
+  const d=await api("state");latest=d;
+  const myPlayer=d.players.find(p=>p.userId===user.id);
+  if(!d.ready){
+   show("waiting");hide("playing");
+   $("waitingPlayers").replaceChildren();
+   d.players.forEach(p=>{const el=document.createElement("div");el.className="player";const b=document.createElement("strong");b.textContent=p.name;const s=document.createElement("small");s.textContent="Připojen";el.append(b,s);$("waitingPlayers").append(el);});
+   status("waitingStatus",d.players.length===1?"Místnost je připravená. Pošli kód kamarádovi a počkej, až se připojí.":"Čekám na druhého hráče.");
+   return;
+  }
+  hide("waiting");show("playing");render(d);
+ }catch(e){status("waitingStatus",errorText(e),true);status("gameMessage",errorText(e),true);}
+}
+function render(d){
+ const g=d.game;const me=d.players.find(p=>p.userId===user.id);const mine=me?.symbol;
+ $("players").replaceChildren();
+ d.players.forEach(p=>{const el=document.createElement("div");el.className="player "+(p.symbol==="X"?"x":"o");const b=document.createElement("strong");b.textContent=(p.symbol||"…")+" · "+p.name;const s=document.createElement("small");s.textContent=p.userId===user.id?"Ty": "Soupeř";el.append(b,s);$("players").append(el);});
+ $("board").replaceChildren();
+ g.board.forEach((v,i)=>{const b=document.createElement("button");b.className="cell"+(v==="O"?" o":"");b.type="button";b.textContent=v||"";b.setAttribute("aria-label",v?("Políčko "+(i+1)+": "+v):("Prázdné políčko "+(i+1)));b.disabled=!!v||g.status!=="in_progress"||g.nextUserId!==user.id;b.addEventListener("click",()=>move(i));$("board").append(b);});
+ $("turn").className="turn "+(g.status==="in_progress"?(g.nextUserId===g.xUserId?"x":"o"):"");
+ const next=d.players.find(p=>p.userId===g.nextUserId);
+ if(g.status==="won"){const winner=d.players.find(p=>p.userId===g.winnerUserId);$("turn").textContent=winner?.userId===user.id?"Vyhrál jsi!":"Vyhrál soupeř!";$("gameMessage").textContent="Dobrá partie. Můžete si dát odvetu a prohodit symboly.";}
+ else if(g.status==="draw"){$("turn").textContent="Remíza!";$("gameMessage").textContent="Nikdo nikoho nepřechytračil. Odveta?";}
+ else{$("turn").textContent=g.nextUserId===user.id?"Jsi na tahu ("+mine+")":"Na tahu je "+(next?.name||"soupeř")+" ("+(g.nextUserId===g.xUserId?"X":"O")+")";$("gameMessage").textContent=g.nextUserId===user.id?"Vyber volné políčko.":"Počkej na tah soupeře.";}
+ $("restart").classList.toggle("hidden",g.status==="in_progress");
+}
+async function move(index){try{await api("move",{index});await refresh();await channel?.send({type:"broadcast",event:"game-updated",payload:{}});}catch(e){status("gameMessage",errorText(e),true);await refresh();}}
+async function copyCode(){try{await navigator.clipboard.writeText(code());status("gameMessage","Kód místnosti zkopírován.");}catch{status("gameMessage","Kód místnosti: "+code());}}
+$("guest").onclick=async()=>{try{playerName=$("nickname").value.trim()||"Hráč";await ensureGuest();status("authStatus","Připojeno jako "+playerName+".");show("roomSetup");hide("entry");}catch(e){status("authStatus",errorText(e),true);}};
+$("create").onclick=async()=>{try{const r=await SPOKO.rooms.create("piskvorky",playerName,{maxPlayers:2,ttlMinutes:120});if(!r?.room_id)throw Error("Místnost se nepodařilo vytvořit.");await enterRoom(r,r.join_code);}catch(e){status("roomStatus",errorText(e),true);}};
+$("join").onclick=async()=>{try{const c=$("joinCode").value.trim().toUpperCase();if(!/^[0-9A-F]{32}$/.test(c))throw Error("Kód místnosti musí mít 32 znaků (A–F a číslice 0–9).");const r=await SPOKO.rooms.join(c,playerName);if(!r?.room_id)throw Error("Místnost nebyla nalezena.");await enterRoom(r,c);}catch(e){status("roomStatus",errorText(e),true);}};
+$("copyCode").onclick=copyCode;$("copyCode2").onclick=copyCode;
+$("restart").onclick=async()=>{try{await api("restart");await refresh();await channel?.send({type:"broadcast",event:"game-updated",payload:{}});}catch(e){status("gameMessage",errorText(e),true);}};
+$("back").onclick=async()=>{try{if(channel)await SPOKO.supabase.removeChannel(channel);await SPOKO.rooms.leave(room.room_id);location.href="../../index.html";}catch(e){status("gameMessage",errorText(e),true);}};
+$("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("join").click();});
+})();
+</script></body></html>
