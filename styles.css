@@ -38,3 +38,8 @@ h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-2.7px}h1{font-size:
 .crossword-art{display:grid;grid-template-columns:repeat(5,27px);gap:4px;padding:12px;border-radius:12px;background:#ffffffb8;transform:rotate(-7deg);box-shadow:0 12px 30px #9b624033}
 .crossword-art span{width:27px;height:27px;display:grid;place-items:center;border-radius:4px;background:#fff;color:#8b5a48;font:700 13px 'Space Grotesk'}
 .crossword-art span:nth-child(3n),.crossword-art span:nth-child(7),.crossword-art span:nth-child(13){background:#e8a88d;color:#fff}
+
+.visual-sudoku{background:linear-gradient(135deg,#dceee8,#c5e1d8)}
+.sudoku-art{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:3px;padding:10px;border-radius:12px;background:#ffffffd9;transform:rotate(-6deg);box-shadow:0 12px 30px #477e6b33}
+.sudoku-art span{display:grid;place-items:center;border-radius:5px;background:#e8f4ef;color:#39745e;font:700 19px 'Space Grotesk'}
+.sudoku-art span:nth-child(3n+1){background:#c9e5d9}
