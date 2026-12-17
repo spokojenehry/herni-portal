@@ -10,6 +10,7 @@ Soukromý herní portál pro přátele. Cílem je nabídnout jedno místo pro v�
 - Centrální katalog her v `games.js`.
 - Česká osmisměrka — odkaz na existující samostatnou hru.
 - SPOKO Detektiv — první kooperační případ Blackwood 1924 (2–6 hráčů, hostovské místnosti, společné důkazy a chat).
+- Piškvorky — online hra pro dva hráče v místnostech na kód, s anonymními hosty, ukládáním partie do Supabase a živou synchronizací tahů.
 - Další online kooperační hra — připravuje se.
 - Bez frameworku a bez placených závislostí.
 - Sdílený Supabase klient pro přihlášení, anonymní hosty, místnosti a privátní realtime kanály.
