@@ -43,3 +43,10 @@ h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-2.7px}h1{font-size:
 .sudoku-art{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:3px;padding:10px;border-radius:12px;background:#ffffffd9;transform:rotate(-6deg);box-shadow:0 12px 30px #477e6b33}
 .sudoku-art span{display:grid;place-items:center;border-radius:5px;background:#e8f4ef;color:#39745e;font:700 19px 'Space Grotesk'}
 .sudoku-art span:nth-child(3n+1){background:#c9e5d9}
+
+
+.visual-piskvorky{background:linear-gradient(135deg,#d9e8ff,#c6d9f8)}
+.piskvorky-art{display:grid;grid-template-columns:repeat(3,34px);gap:4px;padding:10px;border-radius:12px;background:#ffffffc9;transform:rotate(-6deg);box-shadow:0 12px 30px #477eab33}
+.piskvorky-art span{width:34px;height:34px;display:grid;place-items:center;border-radius:5px;background:#eaf1ff;color:#4c76b2;font:800 21px 'Space Grotesk'}
+.piskvorky-art span:nth-child(2n){color:#d66d94}
+.piskvorky-art span:nth-child(5){background:#c9dcff}
