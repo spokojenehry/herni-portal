@@ -54,10 +54,10 @@ button{font:inherit;cursor:pointer;border:0}.primary{background:var(--mint);colo
 const $=id=>document.getElementById(id);
 const noteNames=['C','D','E','F','G','A','H'];
 const state={mode:'training',clef:'treble',level:'easy',score:0,correct:0,total:10,index:0,current:null,locked:false,remaining:60,timer:null,startedAt:0};
-const clefInfo={treble:{base:4,letter:'E',glyph:'𝄞',label:'Houslový klíč'},bass:{base:2,letter:'G',glyph:'𝄢',label:'Basový klíč'}};
+const clefInfo={treble:{base:1,letter:'E',glyph:'𝄞',label:'Houslový klíč'},bass:{base:-1,letter:'G',glyph:'𝄢',label:'Basový klíč'}};
 const letterIndex={C:0,D:1,E:2,F:3,G:4,A:5,H:6};
 function noteAt(step,clef){const base=clefInfo[clef];let li=letterIndex[base.letter]+step;let octave=base.base+Math.floor(li/7);let name=noteNames[((li%7)+7)%7];return {name,octave,label:name+octave,step};}
-function verifyNoteMapping(){const bassF1=noteAt(-8,'bass');if(bassF1.label!=='F1')throw new Error('Chyba mapování oktávy: basové F1 musí být F1.');const trebleF4=noteAt(1,'treble');if(trebleF4.label!=='F4')throw new Error('Chyba mapování oktávy: houslové F4 musí být F4.');}
+function verifyNoteMapping(){const trebleF1=noteAt(1,'treble');if(trebleF1.label!=='F1')throw new Error('Chyba mapování oktávy: houslové F4 musí být po posunu F1.');const trebleC1=noteAt(-3,'treble');if(trebleC1.label!=='C1')throw new Error('Chyba mapování oktávy: houslové C4 musí být po posunu C1.');const trebleD1=noteAt(-2,'treble');if(trebleD1.label!=='D1')throw new Error('Chyba mapování oktávy: houslové D4 musí být po posunu D1.');const bassFminus2=noteAt(-8,'bass');if(bassFminus2.label!=='F-2')throw new Error('Chyba mapování oktávy: basové F1 musí být po posunu F-2.');}
 verifyNoteMapping();
 function randomNote(){let clef=state.clef==='mixed'?(Math.random()<.5?'treble':'bass'):state.clef;let min=state.level==='easy'?-1:state.level==='medium'?-3:(clef==='bass'?-8:-6);let max=state.level==='easy'?5:state.level==='medium'?8:11;let step=min+Math.floor(Math.random()*(max-min+1));return {...noteAt(step,clef),clef};}
 function drawStaff(n){
