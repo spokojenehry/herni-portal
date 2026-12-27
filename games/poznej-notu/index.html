@@ -56,10 +56,11 @@ const noteNames=['C','D','E','F','G','A','H'];
 const state={mode:'training',clef:'treble',level:'easy',score:0,correct:0,total:10,index:0,current:null,locked:false,remaining:60,timer:null,startedAt:0};
 const clefInfo={treble:{base:1,letter:'E',glyph:'𝄞',label:'Houslový klíč'},bass:{base:-1,letter:'G',glyph:'𝄢',label:'Basový klíč'}};
 const letterIndex={C:0,D:1,E:2,F:3,G:4,A:5,H:6};
-function noteAt(step,clef){const base=clefInfo[clef];let li=letterIndex[base.letter]+step;let octave=base.base+Math.floor(li/7);let name=noteNames[((li%7)+7)%7];return {name,octave,label:name+octave,step};}
-function verifyNoteMapping(){const trebleF1=noteAt(1,'treble');if(trebleF1.label!=='F1')throw new Error('Chyba mapování oktávy: houslové F4 musí být po posunu F1.');const trebleC1=noteAt(-2,'treble');if(trebleC1.label!=='C1')throw new Error('Chyba mapování oktávy: houslové C4 musí být po posunu C1.');const trebleD1=noteAt(-1,'treble');if(trebleD1.label!=='D1')throw new Error('Chyba mapování oktávy: houslové D4 musí být po posunu D1.');const bassFminus2=noteAt(-8,'bass');if(bassFminus2.label!=='F-2')throw new Error('Chyba mapování oktávy: basové F1 musí být po posunu F-2.');}
+function formatNoteLabel(name,octave){if(octave>=1&&octave<=5)return name.toLowerCase()+octave;if(octave===0)return name.toLowerCase();if(octave===-1)return name.toUpperCase();throw new Error('Nota je mimo podporovaného rozsahu českého značení oktáv: '+name+octave);}
+function noteAt(step,clef){const base=clefInfo[clef];let li=letterIndex[base.letter]+step;let octave=base.base+Math.floor(li/7);let name=noteNames[((li%7)+7)%7];return {name,octave,label:formatNoteLabel(name,octave),step};}
+function verifyNoteMapping(){if(noteAt(1,'treble').label!=='f1')throw new Error('Houslové F musí být označeno f1.');if(noteAt(-2,'treble').label!=='c1')throw new Error('Houslové C musí být označeno c1.');if(noteAt(-1,'treble').label!=='d1')throw new Error('Houslové D musí být označeno d1.');if(formatNoteLabel('C',0)!=='c'||formatNoteLabel('C',-1)!=='C'||formatNoteLabel('C',5)!=='c5')throw new Error('Chyba českého značení oktáv.');}
 verifyNoteMapping();
-function randomNote(){let clef=state.clef==='mixed'?(Math.random()<.5?'treble':'bass'):state.clef;let min=state.level==='easy'?-1:state.level==='medium'?-3:(clef==='bass'?-8:-6);let max=state.level==='easy'?5:state.level==='medium'?8:11;let step=min+Math.floor(Math.random()*(max-min+1));return {...noteAt(step,clef),clef};}
+function randomNote(){let clef=state.clef==='mixed'?(Math.random()<.5?'treble':'bass'):state.clef;let min=state.level==='easy'?-1:state.level==='medium'?-3:(clef==='bass'?-4:-6);let max=state.level==='easy'?5:state.level==='medium'?8:11;let step=min+Math.floor(Math.random()*(max-min+1));return {...noteAt(step,clef),clef};}
 function drawStaff(n){
  const svg=$('staff');const lines=[120,140,160,180,200];let out='';
  lines.forEach(y=>out+='<line x1="55" y1="'+y+'" x2="550" y2="'+y+'" stroke="#263449" stroke-width="2"/>');
@@ -75,7 +76,7 @@ function drawStaff(n){
 function optionsFor(n){
  // Správná odpověď je vždy přesně ta samá výška, která byla použita
  // pro vykreslení noty. Nikdy ji znovu neodvozujeme z názvu nebo klíče.
- const correct={name:n.name,octave:n.octave,label:n.name+String(n.octave),step:n.step};
+ const correct={name:n.name,octave:n.octave,label:formatNoteLabel(n.name,n.octave),step:n.step};
  const candidates=[];
  const seen=new Set([correct.label]);
  // Distraktory jsou blízké diatonické stupně ve stejném notovém klíči.
