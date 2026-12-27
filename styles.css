@@ -50,3 +50,8 @@ h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-2.7px}h1{font-size:
 .piskvorky-art span{width:34px;height:34px;display:grid;place-items:center;border-radius:5px;background:#eaf1ff;color:#4c76b2;font:800 21px 'Space Grotesk'}
 .piskvorky-art span:nth-child(2n){color:#d66d94}
 .piskvorky-art span:nth-child(5){background:#c9dcff}
+
+.visual-music{background:linear-gradient(135deg,#f5e4ff,#d8ccfa)}
+.music-art{height:100px;width:210px;position:relative;display:flex;align-items:center;justify-content:space-around;color:#57418e}
+.music-art:before{content:"";position:absolute;left:0;right:0;top:25px;height:50px;background:repeating-linear-gradient(to bottom,transparent 0 9px,#65548b 10px 11px);opacity:.55}
+.music-art span{font:76px Georgia;z-index:1}.music-art i,.music-art b{font:52px Georgia;z-index:1;color:#805bb3}.music-art b{align-self:flex-end}
