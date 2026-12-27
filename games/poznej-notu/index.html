@@ -28,7 +28,7 @@ button{font:inherit;cursor:pointer;border:0}.primary{background:var(--mint);colo
   <div class="field"><label for="level">Obtížnost</label><select id="level"><option value="easy">Začátečník</option><option value="medium">Pokročilý</option><option value="hard">Expert – pomocné linky</option></select></div>
   <div class="field"><label for="mode">Herní režim</label><select id="mode"><option value="training">Trénink · 10 otázek</option><option value="challenge">Výzva · 60 sekund</option><option value="exam">Zkouška · 20 otázek</option></select></div>
  </div>
- <div class="setup-actions"><button class="primary" id="start">Spustit hru</button></div>
+ <div class="setup-actions"><button class="primary" id="start" type="button">Spustit hru</button></div><div id="startError" class="notice" role="alert" aria-live="polite"></div>
 </section>
 <section class="panel game" id="game" aria-live="polite">
  <div class="stats"><span>Otázka <strong id="count">1 / 10</strong></span><span>Body <strong id="score">0</strong></span><span id="timerWrap" class="hidden">Čas <strong id="timer">60</strong> s</span></div>
@@ -150,7 +150,7 @@ async function loadBoard(){
   data.forEach((r,i)=>{const row=document.createElement('div');row.className='rank';const medal=document.createElement('div');medal.className='medal';medal.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':String(r.position)+'.';const name=document.createElement('div');const strong=document.createElement('div');strong.className='rank-name';strong.textContent=r.nickname;const meta=document.createElement('div');meta.className='rank-meta';meta.textContent=r.correct_answers+'/'+r.total_questions+' správně · '+r.accuracy+' %';name.append(strong,meta);const score=document.createElement('div');score.className='rank-score';score.textContent=r.score+' bodů';const small=document.createElement('small');small.textContent='nejlepší výsledek';score.appendChild(small);row.append(medal,name,score);list.appendChild(row);});
  }catch(e){list.innerHTML='<div class="empty">'+(e.message||'Žebříček se nepodařilo načíst.')+'</div>';}
 }
-$('start').addEventListener('click',start);$('next').addEventListener('click',next);$('again').addEventListener('click',start);$('toSetup').addEventListener('click',()=>{$('result').classList.remove('active');$('setup').classList.remove('hidden');});$('boardMode').addEventListener('change',loadBoard);
+$('start').onclick=()=>{try{$('startError').textContent='';start();}catch(e){console.error('Poznej notu – spuštění selhalo:',e);$('startError').textContent='Hru se nepodařilo spustit: '+(e?.message||String(e));}};$('next').addEventListener('click',next);$('again').addEventListener('click',start);$('toSetup').addEventListener('click',()=>{$('result').classList.remove('active');$('setup').classList.remove('hidden');});$('boardMode').addEventListener('change',loadBoard);
 loadBoard();
 })();
 </script></body></html>
