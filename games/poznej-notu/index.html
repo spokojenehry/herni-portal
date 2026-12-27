@@ -65,8 +65,8 @@ function drawStaff(n){
  lines.forEach(y=>out+='<line x1="55" y1="'+y+'" x2="550" y2="'+y+'" stroke="#263449" stroke-width="2"/>');
  out+='<text x="22" y="185" font-size="78" fill="#17263b" font-family="serif">'+clefInfo[n.clef].glyph+'</text>';
  const y=200-n.step*10,x=320;
- if(n.step < 0){for(let s=-2;s>=n.step;s-=2)out+='<line x1="'+(x-22)+'" y1="'+(200-s*10)+'" x2="'+(x+22)+'" y2="'+(150-s*10)+'" stroke="#263449" stroke-width="2"/>';}
- if(n.step > 8){for(let s=10;s<=n.step;s+=2)out+='<line x1="'+(x-22)+'" y1="'+(150-s*10)+'" x2="'+(x+22)+'" y2="'+(150-s*10)+'" stroke="#263449" stroke-width="2"/>';}
+ if(n.step < 0){for(let s=-2;s>=n.step;s-=2){const ledgerY=200-s*10;out+='<line x1="'+(x-22)+'" y1="'+ledgerY+'" x2="'+(x+22)+'" y2="'+ledgerY+'" stroke="#263449" stroke-width="2"/>';}}
+ if(n.step > 8){for(let s=10;s<=n.step;s+=2){const ledgerY=200-s*10;out+='<line x1="'+(x-22)+'" y1="'+ledgerY+'" x2="'+(x+22)+'" y2="'+ledgerY+'" stroke="#263449" stroke-width="2"/>';}}
  out+='<ellipse cx="'+x+'" cy="'+y+'" rx="13" ry="9" transform="rotate(-20 '+x+' '+y+')" fill="#17263b"/>';
  if(n.step<4)out+='<line x1="'+(x+11)+'" y1="'+(y-2)+'" x2="'+(x+11)+'" y2="'+(y-65)+'" stroke="#17263b" stroke-width="3"/>';
  else out+='<line x1="'+(x-11)+'" y1="'+(y+2)+'" x2="'+(x-11)+'" y2="'+(y+65)+'" stroke="#17263b" stroke-width="3"/>';
