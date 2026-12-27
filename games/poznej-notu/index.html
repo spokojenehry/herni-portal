@@ -13,10 +13,10 @@ header{text-align:center;margin:18px 0 26px}header .tag{color:var(--mint);font-s
 .setup{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 7px}.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#101827;color:var(--text);font:inherit}
 button{font:inherit;cursor:pointer;border:0}.primary{background:var(--mint);color:#13251e;font-weight:800;padding:13px 20px;border-radius:12px}.secondary{background:#253249;color:var(--text);padding:12px 17px;border-radius:11px}.setup-actions{display:flex;justify-content:center;margin-top:20px;gap:10px;flex-wrap:wrap}
 .game{display:none}.game.active{display:block}.stats{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:14px}.stats strong{color:var(--text)}.progress{height:6px;background:#29364a;border-radius:10px;overflow:hidden;margin-bottom:18px}.progress span{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
-.prompt{text-align:center;color:var(--muted);font-size:14px}.staff-wrap{background:#f8fafc;border-radius:16px;padding:10px 12px;margin:12px auto 18px;max-width:680px}.staff{display:block;width:100%;height:auto;max-height:250px}.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:580px;margin:0 auto}.answer{background:#253249;border:1px solid #ffffff12;color:white;border-radius:13px;padding:15px 8px;font-size:20px;font-weight:800;transition:.15s}.answer:hover:not(:disabled){border-color:var(--mint);transform:translateY(-2px)}.answer:disabled{cursor:default;opacity:.9}.answer.correct{background:#174d3b;border-color:#59d6a5}.answer.wrong{background:#5b2939;border-color:#ff8db1}
+.prompt{text-align:center;color:var(--muted);font-size:14px}.staff-wrap{background:#f8fafc;border-radius:16px;padding:10px 12px;margin:12px auto 18px;max-width:680px}.staff{display:block;width:100%;height:auto;max-height:250px}.answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:680px;margin:0 auto}.answer{background:#253249;border:1px solid #ffffff12;color:white;border-radius:13px;padding:15px 8px;font-size:20px;font-weight:800;transition:.15s}.answer:hover:not(:disabled){border-color:var(--mint);transform:translateY(-2px)}.answer:disabled{cursor:default;opacity:.9}.answer.correct{background:#174d3b;border-color:#59d6a5}.answer.wrong{background:#5b2939;border-color:#ff8db1}
 .feedback{text-align:center;min-height:30px;margin:15px 0 0;font-weight:700}.feedback.good{color:var(--mint)}.feedback.bad{color:var(--pink)}.next-row{display:flex;justify-content:center;margin-top:10px}.result{text-align:center;display:none}.result.active{display:block}.result-score{font-size:56px;font-weight:900;color:var(--mint);margin:8px}.result p{color:var(--muted)}.hidden{display:none!important}
 .board{margin-top:22px}.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.board h2{margin:0;font-size:22px}.board select{background:#101827;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}.board-list{display:grid;gap:8px}.rank{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:11px 13px;background:#101827;border:1px solid #ffffff0b;border-radius:12px}.medal{font-size:22px;text-align:center}.rank-name{font-weight:750}.rank-meta{font-size:11px;color:var(--muted);margin-top:3px}.rank-score{font-size:18px;font-weight:850;color:var(--mint);text-align:right}.rank-score small{display:block;color:var(--muted);font-size:10px;font-weight:500}.empty{color:var(--muted);text-align:center;padding:18px;background:#101827;border-radius:12px;font-size:13px}.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.notice a{text-decoration:underline;color:var(--mint)}
-@media(max-width:620px){.setup{grid-template-columns:1fr}.answers{grid-template-columns:repeat(2,1fr)}.top{margin-bottom:18px}.wrap{width:min(100% - 22px,960px)}.rank{grid-template-columns:34px 1fr auto}.rank-score{font-size:16px}}
+@media(max-width:620px){.setup{grid-template-columns:1fr}.answers{grid-template-columns:repeat(2,minmax(0,1fr))}.top{margin-bottom:18px}.wrap{width:min(100% - 22px,960px)}.rank{grid-template-columns:34px 1fr auto}.rank-score{font-size:16px}}
 </style>
 </head>
 <body><div class="wrap">
@@ -74,25 +74,25 @@ function drawStaff(n){
  svg.innerHTML=out;
 }
 function optionsFor(n){
- // Správná odpověď je vždy přesně ta samá výška, která byla použita
- // pro vykreslení noty. Nikdy ji znovu neodvozujeme z názvu nebo klíče.
+ // Správná odpověď odpovídá přesně notě vykreslené na osnově.
  const correct={name:n.name,octave:n.octave,label:formatNoteLabel(n.name,n.octave),step:n.step};
  const candidates=[];
  const seen=new Set([correct.label]);
- // Distraktory jsou blízké diatonické stupně ve stejném notovém klíči.
- for(const distance of [1,-1,2,-2,3,-3,4,-4,5,-5]){
-  const candidate=noteAt(n.step+distance,n.clef);
+ // Sedm odlišných distraktorů ze stejného klíče; přesah mimo značený rozsah přeskočíme.
+ for(const distance of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9,10,-10,11,-11,12,-12]){
+  let candidate;
+  try{candidate=noteAt(n.step+distance,n.clef);}catch(error){continue;}
   if(!seen.has(candidate.label)){
    seen.add(candidate.label);
    candidates.push(candidate);
   }
-  if(candidates.length===3)break;
+  if(candidates.length===7)break;
  }
  const options=[correct,...candidates];
- if(options.length!==4||!options.some(option=>option.label===correct.label)){
-  throw new Error('Chyba nabídky: správná odpověď '+correct.label+' chybí.');
+ if(options.length!==8||!options.some(option=>option.label===correct.label)){
+  throw new Error('Chyba nabídky: očekáváno osm různých odpovědí včetně správné noty '+correct.label+'.');
  }
- // Náhodně promíchat všechny čtyři možnosti.
+ // Náhodně promíchat všech osm možností.
  for(let i=options.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
   [options[i],options[j]]=[options[j],options[i]];
