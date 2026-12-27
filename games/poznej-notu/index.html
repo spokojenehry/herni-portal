@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="description" content="Procvič si čtení not a poměř své výsledky s ostatními.">
+<title>Poznej notu! | Spokojené hry</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1422;--panel:#171f31;--line:#2a3850;--text:#f7f8fc;--muted:#a5afc3;--mint:#9ef0ce;--pink:#ff8db1;--yellow:#ffd36e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#1e3540 0,transparent 38%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}
+.wrap{width:min(960px,100% - 30px);margin:auto;padding:20px 0 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-weight:800;letter-spacing:-.5px}.brand b{color:var(--mint)}.back{color:var(--muted);font-size:14px}
+header{text-align:center;margin:18px 0 26px}header .tag{color:var(--mint);font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(34px,7vw,54px);letter-spacing:-2px;margin:8px 0}header p{color:var(--muted);margin:0}
+.panel{background:linear-gradient(145deg,#1b263a,#141c2d);border:1px solid #ffffff12;border-radius:22px;padding:clamp(17px,4vw,28px);box-shadow:0 20px 60px #0003}
+.setup{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 7px}.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#101827;color:var(--text);font:inherit}
+button{font:inherit;cursor:pointer;border:0}.primary{background:var(--mint);color:#13251e;font-weight:800;padding:13px 20px;border-radius:12px}.secondary{background:#253249;color:var(--text);padding:12px 17px;border-radius:11px}.setup-actions{display:flex;justify-content:center;margin-top:20px;gap:10px;flex-wrap:wrap}
+.game{display:none}.game.active{display:block}.stats{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:14px}.stats strong{color:var(--text)}.progress{height:6px;background:#29364a;border-radius:10px;overflow:hidden;margin-bottom:18px}.progress span{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.prompt{text-align:center;color:var(--muted);font-size:14px}.staff-wrap{background:#f8fafc;border-radius:16px;padding:10px 12px;margin:12px auto 18px;max-width:680px}.staff{display:block;width:100%;height:auto;max-height:250px}.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:580px;margin:0 auto}.answer{background:#253249;border:1px solid #ffffff12;color:white;border-radius:13px;padding:15px 8px;font-size:20px;font-weight:800;transition:.15s}.answer:hover:not(:disabled){border-color:var(--mint);transform:translateY(-2px)}.answer:disabled{cursor:default;opacity:.9}.answer.correct{background:#174d3b;border-color:#59d6a5}.answer.wrong{background:#5b2939;border-color:#ff8db1}
+.feedback{text-align:center;min-height:30px;margin:15px 0 0;font-weight:700}.feedback.good{color:var(--mint)}.feedback.bad{color:var(--pink)}.next-row{display:flex;justify-content:center;margin-top:10px}.result{text-align:center;display:none}.result.active{display:block}.result-score{font-size:56px;font-weight:900;color:var(--mint);margin:8px}.result p{color:var(--muted)}.hidden{display:none!important}
+.board{margin-top:22px}.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.board h2{margin:0;font-size:22px}.board select{background:#101827;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}.board-list{display:grid;gap:8px}.rank{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:11px 13px;background:#101827;border:1px solid #ffffff0b;border-radius:12px}.medal{font-size:22px;text-align:center}.rank-name{font-weight:750}.rank-meta{font-size:11px;color:var(--muted);margin-top:3px}.rank-score{font-size:18px;font-weight:850;color:var(--mint);text-align:right}.rank-score small{display:block;color:var(--muted);font-size:10px;font-weight:500}.empty{color:var(--muted);text-align:center;padding:18px;background:#101827;border-radius:12px;font-size:13px}.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.notice a{text-decoration:underline;color:var(--mint)}
+@media(max-width:620px){.setup{grid-template-columns:1fr}.answers{grid-template-columns:repeat(2,1fr)}.top{margin-bottom:18px}.wrap{width:min(100% - 22px,960px)}.rank{grid-template-columns:34px 1fr auto}.rank-score{font-size:16px}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><a class="brand" href="../../">spokojené<b>hry</b></a><a class="back" href="../../">← Zpět na hry</a></div>
+<header><div class="tag">HUDEBNÍ VÝUKA · VÝZVA PRO MOZEK I UŠI</div><h1>🎼 Poznej notu!</h1><p>Najdi správnou notu na osnově a vyšplhej v žebříčku co nejvýš.</p></header>
+<section class="panel" id="setup">
+ <div class="setup">
+  <div class="field"><label for="clef">Notový klíč</label><select id="clef"><option value="treble">Houslový klíč</option><option value="bass">Basový klíč</option><option value="mixed">Střídat oba klíče</option></select></div>
+  <div class="field"><label for="level">Obtížnost</label><select id="level"><option value="easy">Začátečník</option><option value="medium">Pokročilý</option><option value="hard">Expert – pomocné linky</option></select></div>
+  <div class="field"><label for="mode">Herní režim</label><select id="mode"><option value="training">Trénink · 10 otázek</option><option value="challenge">Výzva · 60 sekund</option><option value="exam">Zkouška · 20 otázek</option></select></div>
+ </div>
+ <div class="setup-actions"><button class="primary" id="start">Spustit hru</button></div>
+</section>
+<section class="panel game" id="game" aria-live="polite">
+ <div class="stats"><span>Otázka <strong id="count">1 / 10</strong></span><span>Body <strong id="score">0</strong></span><span id="timerWrap" class="hidden">Čas <strong id="timer">60</strong> s</span></div>
+ <div class="progress"><span id="bar"></span></div>
+ <div class="prompt" id="prompt">Jak se jmenuje nota označená na osnově?</div>
+ <div class="staff-wrap"><svg class="staff" id="staff" viewBox="0 0 600 220" role="img" aria-label="Notová osnova s jednou notou"></svg></div>
+ <div class="answers" id="answers"></div><div class="feedback" id="feedback"></div>
+ <div class="next-row"><button class="primary hidden" id="next">Další nota →</button></div>
+</section>
+<section class="panel result" id="result">
+ <div class="tag">VÝSLEDEK</div><h2 id="resultTitle">Skvělá práce!</h2><div class="result-score" id="finalScore">0 bodů</div><p id="resultText"></p><p id="saveState" class="notice"></p>
+ <div class="setup-actions"><button class="primary" id="again">Zahrát znovu</button><button class="secondary" id="toSetup">Změnit nastavení</button></div>
+</section>
+<section class="panel board">
+ <div class="board-head"><h2>🏆 Žebříček hráčů</h2><select id="boardMode" aria-label="Filtrovat žebříček"><option value="all">Všechny režimy</option><option value="training">Trénink</option><option value="challenge">Výzva</option><option value="exam">Zkouška</option></select></div>
+ <div id="boardList" class="board-list"><div class="empty">Načítám výsledky…</div></div>
+ <div class="notice">V žebříčku se zobrazují pouze přezdívky hráčů, kteří mají u svého profilu povolené zveřejnění výsledků. Každému hráči se počítá jeho nejlepší výsledek ve zvoleném režimu.</div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="../../supabase-config.js"></script><script src="../../supabase-client.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const noteNames=['C','D','E','F','G','A','H'];
+const state={mode:'training',clef:'treble',level:'easy',score:0,correct:0,total:10,index:0,current:null,locked:false,remaining:60,timer:null,startedAt:0};
+const clefInfo={treble:{base:4,letter:'E',glyph:'𝄞',label:'Houslový klíč'},bass:{base:2,letter:'G',glyph:'𝄢',label:'Basový klíč'}};
+const letterIndex={C:0,D:1,E:2,F:3,G:4,A:5,H:6};
+function noteAt(step,clef){const base=clefInfo[clef];let li=letterIndex[base.letter]+step;let octave=base.base+Math.floor(li/7);let name=noteNames[((li%7)+7)%7];return {name,octave,label:name+octave,step};}
+function randomNote(){let clef=state.clef==='mixed'?(Math.random()<.5?'treble':'bass'):state.clef;let min=state.level==='easy'?-1:state.level==='medium'?-3:-6;let max=state.level==='easy'?5:state.level==='medium'?8:11;let step=min+Math.floor(Math.random()*(max-min+1));return {...noteAt(step,clef),clef};}
+function drawStaff(n){
+ const svg=$('staff');const lines=[70,90,110,130,150];let out='';
+ lines.forEach(y=>out+='<line x1="55" y1="'+y+'" x2="550" y2="'+y+'" stroke="#263449" stroke-width="2"/>');
+ out+='<text x="22" y="135" font-size="78" fill="#17263b" font-family="serif">'+clefInfo[n.clef].glyph+'</text>';
+ const y=150-n.step*10,x=320;
+ if(n.step < 0){for(let s=-2;s>=n.step;s-=2)out+='<line x1="'+(x-22)+'" y1="'+(150-s*10)+'" x2="'+(x+22)+'" y2="'+(150-s*10)+'" stroke="#263449" stroke-width="2"/>';}
+ if(n.step > 8){for(let s=10;s<=n.step;s+=2)out+='<line x1="'+(x-22)+'" y1="'+(150-s*10)+'" x2="'+(x+22)+'" y2="'+(150-s*10)+'" stroke="#263449" stroke-width="2"/>';}
+ out+='<ellipse cx="'+x+'" cy="'+y+'" rx="13" ry="9" transform="rotate(-20 '+x+' '+y+')" fill="#17263b"/>';
+ if(n.step<5)out+='<line x1="'+(x+11)+'" y1="'+(y-2)+'" x2="'+(x+11)+'" y2="'+(y-65)+'" stroke="#17263b" stroke-width="3"/>';
+ else out+='<line x1="'+(x-11)+'" y1="'+(y+2)+'" x2="'+(x-11)+'" y2="'+(y+65)+'" stroke="#17263b" stroke-width="3"/>';
+ svg.innerHTML=out;
+}
+function optionsFor(n){
+ const pool=[];for(let s=-8;s<=15;s++){const a=noteAt(s,n.clef);if(!pool.some(x=>x.label===a.label))pool.push(a);}
+ const correct=pool.find(x=>x.label===n.label);let others=pool.filter(x=>x.label!==n.label).sort(()=>Math.random()-.5).slice(0,3);
+ return [correct,...others].sort(()=>Math.random()-.5);
+}
+function newQuestion(){
+ state.locked=false;$('feedback').textContent='';$('feedback').className='feedback';$('next').classList.add('hidden');
+ state.current=randomNote();drawStaff(state.current);
+ const opts=optionsFor(state.current);$('answers').innerHTML='';
+ opts.forEach(opt=>{const b=document.createElement('button');b.className='answer';b.textContent=opt.label;b.addEventListener('click',()=>answer(opt.label,b));$('answers').appendChild(b);});
+ $('count').textContent=(state.index+1)+' / '+(state.mode==='challenge'?'∞':state.total);
+ $('score').textContent=state.score;$('bar').style.width=state.mode==='challenge'?'100%':(state.index/state.total*100)+'%';
+ $('prompt').textContent=state.current.clef==='treble'?'Urči notu v houslovém klíči.':'Urči notu v basovém klíči.';
+}
+function answer(label,button){
+ if(state.locked)return;state.locked=true;const correct=label===state.current.label;
+ document.querySelectorAll('.answer').forEach(b=>{b.disabled=true;if(b.textContent===state.current.label)b.classList.add('correct');});
+ if(correct){state.correct++;let points=10;if(state.mode==='challenge')points+=Math.max(0,Math.floor(state.remaining/15));state.score+=points;$('feedback').textContent='Správně! +'+points+' bodů';$('feedback').className='feedback good';}
+ else{button.classList.add('wrong');$('feedback').textContent='Tentokrát ne. Správná odpověď je '+state.current.label+'.';$('feedback').className='feedback bad';}
+ $('score').textContent=state.score;
+ if(state.mode==='challenge'){$('next').classList.remove('hidden');}
+ else if(state.index+1>=state.total){$('next').textContent='Zobrazit výsledek';$('next').classList.remove('hidden');}
+ else $('next').classList.remove('hidden');
+}
+function start(){
+ clearInterval(state.timer);state.clef=$('clef').value;state.level=$('level').value;state.mode=$('mode').value;state.score=0;state.correct=0;state.index=0;state.total=state.mode==='exam'?20:10;state.remaining=60;state.startedAt=Date.now();
+ $('setup').classList.add('hidden');$('result').classList.remove('active');$('game').classList.add('active');$('timerWrap').classList.toggle('hidden',state.mode!=='challenge');$('next').textContent='Další nota →';newQuestion();
+ if(state.mode==='challenge'){updateTimer();state.timer=setInterval(()=>{state.remaining--;updateTimer();if(state.remaining<=0)finish();},1000);}
+}
+function updateTimer(){$('timer').textContent=state.remaining;}
+function next(){if(state.mode!=='challenge')state.index++;else state.index++;if(state.mode!=='challenge'&&state.index>=state.total){finish();return;}if(state.mode==='challenge'&&state.remaining<=0){finish();return;}newQuestion();}
+async function finish(){
+ clearInterval(state.timer);$('game').classList.remove('active');$('result').classList.add('active');$('finalScore').textContent=state.score+' bodů';
+ const accuracy=Math.round(state.correct/Math.max(1,state.index+(state.locked?1:0))*100);
+ $('resultTitle').textContent=accuracy>=90?'Fantastický výkon!':accuracy>=70?'Výborná práce!':'Každým kolem to bude lepší!';
+ $('resultText').textContent='Správně: '+state.correct+' · Úspěšnost: '+accuracy+' % · Režim: '+({training:'Trénink',challenge:'Výzva',exam:'Zkouška'}[state.mode])+'.';
+ $('saveState').textContent='Ukládám výsledek do žebříčku…';
+ try{
+  if(!window.SPOKO?.supabase)throw new Error('Databáze není dostupná.');
+  const {data:{session}}=await SPOKO.supabase.auth.getSession();
+  if(!session)throw new Error('Pro uložení do žebříčku se přihlas ke svému účtu Spokojených her.');
+  const {error}=await SPOKO.supabase.rpc('submit_note_game_score',{p_mode:state.mode,p_score:state.score,p_correct_answers:state.correct,p_total_questions:Math.max(1,state.index+(state.locked?1:0))});
+  if(error)throw error;
+  $('saveState').textContent='Výsledek je uložený. Podívej se, jak si vedeš v žebříčku!';
+ }catch(e){$('saveState').textContent=e.message||'Výsledek se nepodařilo uložit. Zkus to po přihlášení a se zapnutým zveřejněním přezdívky.';}
+ loadBoard();
+}
+async function loadBoard(){
+ const list=$('boardList');list.innerHTML='<div class="empty">Načítám žebříček…</div>';
+ try{
+  if(!window.SPOKO?.supabase)throw new Error('Žebříček teď není dostupný.');
+  const {data,error}=await SPOKO.supabase.rpc('get_note_game_leaderboard',{p_mode:$('boardMode').value});if(error)throw error;
+  if(!data?.length){list.innerHTML='<div class="empty">Zatím tu nejsou žádné výsledky. Zahraj si první kolo a otevři soutěž!</div>';return;}
+  list.innerHTML='';
+  data.forEach((r,i)=>{const row=document.createElement('div');row.className='rank';const medal=document.createElement('div');medal.className='medal';medal.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':String(r.position)+'.';const name=document.createElement('div');const strong=document.createElement('div');strong.className='rank-name';strong.textContent=r.nickname;const meta=document.createElement('div');meta.className='rank-meta';meta.textContent=r.correct_answers+'/'+r.total_questions+' správně · '+r.accuracy+' %';name.append(strong,meta);const score=document.createElement('div');score.className='rank-score';score.textContent=r.score+' bodů';const small=document.createElement('small');small.textContent='nejlepší výsledek';score.appendChild(small);row.append(medal,name,score);list.appendChild(row);});
+ }catch(e){list.innerHTML='<div class="empty">'+(e.message||'Žebříček se nepodařilo načíst.')+'</div>';}
+}
+$('start').addEventListener('click',start);$('next').addEventListener('click',next);$('again').addEventListener('click',start);$('toSetup').addEventListener('click',()=>{$('result').classList.remove('active');$('setup').classList.remove('hidden');});$('boardMode').addEventListener('change',loadBoard);
+loadBoard();
+})();
+</script></body></html>
