@@ -73,9 +73,23 @@ function drawStaff(n){
  svg.innerHTML=out;
 }
 function optionsFor(n){
- const pool=[];for(let s=-8;s<=15;s++){const a=noteAt(s,n.clef);if(!pool.some(x=>x.label===a.label))pool.push(a);}
- const correct=pool.find(x=>x.label===n.label);let others=pool.filter(x=>x.label!==n.label).sort(()=>Math.random()-.5).slice(0,3);
- return [correct,...others].sort(()=>Math.random()-.5);
+ // Nabídka musí vycházet z okolí právě zobrazené noty.
+ // Původní výběr z rozsahu -8 až 15 míchal do jedné otázky
+ // vzdálené oktávy (např. F1 vedle F4), což je pro začátečníka matoucí.
+ const candidates=[];
+ for(const distance of [1,-1,2,-2,3,-3,4,-4]){
+  const candidate=noteAt(n.step+distance,n.clef);
+  if(candidate.label!==n.label&&!candidates.some(x=>x.label===candidate.label))candidates.push(candidate);
+ }
+ // Správná nota se bere přímo z objektu použitého při vykreslení osnovy.
+ const options=[{name:n.name,octave:n.octave,label:n.label,step:n.step}];
+ options.push(...candidates.slice(0,3));
+ // Fisher-Yates: rovnoměrně promíchá správnou odpověď mezi distraktory.
+ for(let i=options.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [options[i],options[j]]=[options[j],options[i]];
+ }
+ return options;
 }
 function newQuestion(){
  state.locked=false;$('feedback').textContent='';$('feedback').className='feedback';$('next').classList.add('hidden');
